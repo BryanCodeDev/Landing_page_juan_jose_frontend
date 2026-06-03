@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import useAuthStore from '../../store/authStore';
 
 const benefits = [
   {
@@ -89,6 +90,23 @@ function AnimatedCounter({ target, suffix = '' }) {
 }
 
 export default function Home() {
+  const { isAuthenticated, user } = useAuthStore();
+  const location = useLocation();
+
+  const getDashboardPath = () => {
+    if (!user) return '/login';
+    switch (user.rol) {
+      case 'admin': return '/admin';
+      case 'profesor': return '/teacher';
+      default: return '/dashboard';
+    }
+  };
+
+  const scrollTo = (id) => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
     <div className="em-home">
       <style>{`
@@ -440,7 +458,7 @@ export default function Home() {
       `}</style>
 
       {/* Hero */}
-      <section className="em-hero">
+      <section className="em-hero" id="inicio">
         <div className="em-hero-geo" aria-hidden="true" />
         <div className="em-hero-inner">
           <div className="em-hero-badge">
@@ -455,15 +473,26 @@ export default function Home() {
             Clases 1:1 personalizadas con profesores certificados. Aprende a tu ritmo y alcanza la fluidez que necesitas para tu carrera.
           </p>
           <div className="em-hero-actions">
-            <Link to="/register" className="em-btn-primary">
-              Comenzar Gratis
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M5 12h14M12 5l7 7-7 7" />
-              </svg>
-            </Link>
-            <Link to="/login" className="em-btn-ghost">
-              Iniciar Sesión
-            </Link>
+            {isAuthenticated ? (
+              <Link to={getDashboardPath()} className="em-btn-primary">
+                Ir al Panel
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+              </Link>
+            ) : (
+              <>
+                <Link to="/register" className="em-btn-primary">
+                  Comenzar Gratis
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M5 12h14M12 5l7 7-7 7" />
+                  </svg>
+                </Link>
+                <button onClick={() => scrollTo('pasos')} className="em-btn-ghost">
+                  Cómo funciona
+                </button>
+              </>
+            )}
           </div>
         </div>
       </section>
@@ -508,7 +537,7 @@ export default function Home() {
       </section>
 
       {/* How It Works */}
-      <section className="em-steps">
+      <section className="em-steps" id="pasos">
         <div className="em-container">
           <span className="em-section-label">Proceso</span>
           <h2 className="em-section-title">Cómo Funciona</h2>
@@ -564,12 +593,23 @@ export default function Home() {
             Crea tu cuenta gratis, elige a tu profesor y agenda tu primera sesión hoy. Sin tarjeta de crédito requerida.
           </p>
           <div className="em-cta-actions">
-            <Link to="/register" className="em-btn-primary">
-              Crear Cuenta Gratis
-            </Link>
-            <Link to="/login" className="em-btn-ghost">
-              Ya tengo cuenta
-            </Link>
+            {isAuthenticated ? (
+              <Link to={getDashboardPath()} className="em-btn-primary">
+                Ir al Panel
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+              </Link>
+            ) : (
+              <>
+                <Link to="/register" className="em-btn-primary">
+                  Crear Cuenta Gratis
+                </Link>
+                <Link to="/login" className="em-btn-ghost">
+                  Ya tengo cuenta
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </section>

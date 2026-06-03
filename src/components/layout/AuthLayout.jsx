@@ -24,12 +24,12 @@ export default function AuthLayout({ children }) {
                 <div className="w-full max-w-md">
 
                     {/* Card wrapper */}
-                    <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-8">
+                    <div className="bg-white border border-navy/10 rounded-2xl shadow-sm p-8">
                         {children}
                     </div>
 
                     {/* Footer link */}
-                    <p className="mt-6 text-center text-sm text-gray-400 font-light">
+                    <p className="mt-6 text-center text-sm text-navy/60 font-light">
                         ¿Necesitas ayuda?{' '}
                         <a href="mailto:soporte@englishmentor.co" className="text-[#0f2d56] font-medium hover:underline">
                             Contáctanos

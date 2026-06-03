@@ -1,59 +1,63 @@
 import { useEffect, useState } from 'react';
 import api from '../../services/api';
 
+function getStatusBadge(estado) {
+    const map = {
+        pendiente:  { bg: '#fef3c7', text: '#92400e', dot: '#f59e0b' },
+        confirmada: { bg: '#dbeafe', text: '#1e40af', dot: '#3b82f6' },
+        finalizada: { bg: '#d1fae5', text: '#065f46', dot: '#10b981' },
+        cancelada:  { bg: '#fee2e2', text: '#991b1b', dot: '#ef4444' },
+    };
+    const s = map[estado] || { bg: '#f3f4f6', text: '#374151', dot: '#9ca3af' };
+    return (
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold" style={{ background: s.bg, color: s.text }}>
+            <span className="w-1.5 h-1.5 rounded-full" style={{ background: s.dot }} />
+            {estado}
+        </span>
+    );
+}
+
 function MyClasses() {
     const [bookings, setBookings] = useState([]);
     const [loading, setLoading] = useState(true);
 
-    const getStatusColor = (estado) => {
-        const colors = {
-            pendiente: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300',
-            confirmada: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
-            finalizada: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
-            cancelada: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
-        };
-        return colors[estado] || 'bg-gray-100 text-gray-800';
-    };
-
-    const fetchBookings = async () => {
-        try {
-            const response = await api.get('/bookings');
-            setBookings(response.data);
-        } catch (error) {
-            console.error('Error fetching bookings:', error);
-        } finally {
-            setLoading(false);
-        }
-    };
-
     useEffect(() => {
-        fetchBookings();
+        api.get('/bookings').then(r => setBookings(r.data)).catch(console.error).finally(() => setLoading(false));
     }, []);
 
-    if (loading) return <div className="p-8 text-center">Cargando clases...</div>;
-
     return (
-        <div className="max-w-7xl mx-auto px-4 py-12">
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-8">
-                Mis Clases
-            </h1>
-            
-            <div className="space-y-4">
-                {bookings.map(booking => (
-                    <div key={booking.id} className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow flex justify-between items-center">
-                        <div>
-                            <p className="font-semibold text-gray-900 dark:text-white">
-                                {booking.teacher?.user?.nombre}
-                            </p>
-                            <p className="text-gray-600 dark:text-gray-400">
-                                {booking.fecha} - {booking.hora}
-                            </p>
-                        </div>
-                        <span className={`px-4 py-2 rounded-full text-sm font-medium ${getStatusColor(booking.estado)}`}>
-                            {booking.estado}
-                        </span>
+        <div className="min-h-screen" style={{ background: '#f8f9fc' }}>
+            <div className="px-8 pt-10">
+                <div className="mb-8">
+                    <h1 className="text-3xl font-bold text-[#0f2d56] font-display tracking-tight">Mis Clases</h1>
+                    <p className="text-[#64748b] text-sm font-light mt-1">Historial y próximas sesiones</p>
+                </div>
+
+                {loading ? (
+                    <div className="flex justify-center py-20"><div className="w-8 h-8 border-2 border-[#c9952a] border-t-transparent rounded-full animate-spin" /></div>
+                ) : (
+                    <div className="space-y-3">
+                        {bookings.map((b) => (
+                            <div key={b.id} className="bg-white rounded-2xl p-5 shadow-sm border border-[#e2e8f0] flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-[#c9952a]/30 transition-all duration-200">
+                                <div className="flex items-center gap-4">
+                                    <div className="w-12 h-12 rounded-full bg-[#c9952a]/10 text-[#c9952a] flex items-center justify-center font-bold uppercase">
+                                        {b.teacher?.user?.nombre?.charAt(0)}
+                                    </div>
+                                    <div>
+                                        <p className="font-semibold text-[#0f2d56]">{b.teacher?.user?.nombre}</p>
+                                        <p className="text-sm text-[#64748b]">{b.fecha} — {b.hora}</p>
+                                    </div>
+                                </div>
+                                {getStatusBadge(b.estado)}
+                            </div>
+                        ))}
+                        {bookings.length === 0 && (
+                            <div className="text-center py-16 text-[#94a3b8] text-sm bg-white rounded-2xl border border-[#e2e8f0]">
+                                No tienes clases asignadas aún
+                            </div>
+                        )}
                     </div>
-                ))}
+                )}
             </div>
         </div>
     );

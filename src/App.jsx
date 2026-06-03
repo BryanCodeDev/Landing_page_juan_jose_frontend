@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import useAuthStore from './store/authStore';
 import Layout from './components/layout/Layout';
 import Home from './pages/Home/Home';
@@ -10,7 +10,16 @@ import Profile from './pages/Profile/Profile';
 import Teachers from './pages/Teachers/Teachers';
 import MyClasses from './pages/MyClasses/MyClasses';
 import AdminDashboard from './pages/Admin/AdminDashboard';
+import AdminUsers from './pages/Admin/AdminUsers';
+import AdminUserForm from './pages/Admin/AdminUserForm';
+import AdminTeachers from './pages/Admin/AdminTeachers';
+import AdminTeacherForm from './pages/Admin/AdminTeacherForm';
+import AdminBookings from './pages/Admin/AdminBookings';
+import AdminLayout from './components/layout/AdminLayout';
 import TeacherDashboard from './pages/Teacher/TeacherDashboard';
+import TeacherClasses from './pages/Teacher/TeacherClasses';
+import TeacherAvailability from './pages/Teacher/TeacherAvailability';
+import TeacherLayout from './components/layout/TeacherLayout';
 
 function getDashboardPath(user) {
     if (!user) return '/login';
@@ -79,19 +88,32 @@ function AppRouter() {
                     </ProtectedRoute>
                 } />
 
-                {/* Teacher routes */}
-                <Route path="/teacher" element={
-                    <ProtectedRoute roles={['profesor']}>
-                        <Layout><TeacherDashboard /></Layout>
-                    </ProtectedRoute>
-                } />
-
-                {/* Admin routes */}
+                {/* Admin routes - nested with AdminLayout */}
                 <Route path="/admin" element={
                     <ProtectedRoute roles={['admin']}>
-                        <Layout><AdminDashboard /></Layout>
+                        <AdminLayout />
                     </ProtectedRoute>
-                } />
+                }>
+                    <Route index element={<AdminDashboard />} />
+                    <Route path="users" element={<AdminUsersWrapper />} />
+                    <Route path="users/new" element={<AdminUserFormWrapper />} />
+                    <Route path="users/:id" element={<AdminUserFormWrapper />} />
+                    <Route path="teachers" element={<AdminTeachersWrapper />} />
+                    <Route path="teachers/new" element={<AdminTeacherFormWrapper />} />
+                    <Route path="teachers/:id" element={<AdminTeacherFormWrapper />} />
+                    <Route path="bookings" element={<AdminBookingsWrapper />} />
+                </Route>
+
+                {/* Teacher routes - nested with TeacherLayout */}
+                <Route path="/teacher" element={
+                    <ProtectedRoute roles={['profesor']}>
+                        <TeacherLayout />
+                    </ProtectedRoute>
+                }>
+                    <Route index element={<TeacherDashboard />} />
+                    <Route path="classes" element={<TeacherClasses />} />
+                    <Route path="availability" element={<TeacherAvailability />} />
+                </Route>
 
                 {/* 404 */}
                 <Route path="*" element={<Navigate to="/" />} />
@@ -101,3 +123,13 @@ function AppRouter() {
 }
 
 export default AppRouter;
+
+function AdminDashboardWrapper() { return <AdminDashboard />; }
+function AdminUsersWrapper() { return <AdminUsers />; }
+function AdminUserFormWrapper() { return <AdminUserForm />; }
+function AdminTeachersWrapper() { return <AdminTeachers />; }
+function AdminTeacherFormWrapper() { return <AdminTeacherForm />; }
+function AdminBookingsWrapper() { return <AdminBookings />; }
+function TeacherDashboardWrapper() { return <TeacherDashboard />; }
+function TeacherClassesWrapper() { return <TeacherClasses />; }
+function TeacherAvailabilityWrapper() { return <TeacherAvailability />; }
