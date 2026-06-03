@@ -1,7 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import useAuthStore from './store/authStore';
 import Layout from './components/layout/Layout';
-import AuthLayout from './components/layout/AuthLayout';
 import Home from './pages/Home/Home';
 import Login from './pages/Login/Login';
 import Register from './pages/Register/Register';
@@ -43,13 +42,13 @@ function AppRouter() {
                 {/* Public routes */}
                 <Route path="/" element={<Layout><Home /></Layout>} />
                 <Route path="/login" element={
-                    !isAuthenticated 
-                        ? <AuthLayout><Login /></AuthLayout>
+                    !isAuthenticated
+                        ? <Login />
                         : <Navigate to={getDashboardPath(user)} />
                 } />
                 <Route path="/register" element={
-                    !isAuthenticated 
-                        ? <AuthLayout><Register /></AuthLayout>
+                    !isAuthenticated
+                        ? <Register />
                         : <Navigate to={getDashboardPath(user)} />
                 } />
 
